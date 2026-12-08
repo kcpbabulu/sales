@@ -329,7 +329,16 @@
       </div>
 
       <div class="bg-white px-4 py-2.5 border-b border-slate-200 flex space-x-2 items-center justify-between shadow-sm sticky top-[62px] sm:top-[68px] z-30 no-print">
-          <div class="flex items-center space-x-1.5 flex-1"><input type="date" id="filterStart" class="text-[10px] font-bold text-slate-600 border border-slate-300 rounded px-2 py-1.5 w-full outline-none focus:border-bpd-blue"><span class="text-slate-400 text-[10px]">-</span><input type="date" id="filterEnd" class="text-[10px] font-bold text-slate-600 border border-slate-300 rounded px-2 py-1.5 w-full outline-none focus:border-bpd-blue"></div>
+          <div class="flex flex-wrap items-center gap-1.5 flex-1">
+            <div class="flex items-center space-x-1.5 flex-1 min-w-[200px]">
+              <input type="date" id="filterStart" class="text-[10px] font-bold text-slate-600 border border-slate-300 rounded px-2 py-1.5 w-full outline-none focus:border-bpd-blue"><span class="text-slate-400 text-[10px]">-</span><input type="date" id="filterEnd" class="text-[10px] font-bold text-slate-600 border border-slate-300 rounded px-2 py-1.5 w-full outline-none focus:border-bpd-blue">
+            </div>
+            <div class="hidden sm:flex items-center gap-1">
+              <button type="button" onclick="setDatePreset('today')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-bpd-blue text-[9px] font-extrabold text-slate-600">HARI INI</button>
+              <button type="button" onclick="setDatePreset('week')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-bpd-blue text-[9px] font-extrabold text-slate-600">7 HARI</button>
+              <button type="button" onclick="setDatePreset('month')" class="px-2 py-1 rounded-lg bg-blue-50 text-bpd-blue text-[9px] font-extrabold">BULAN INI</button>
+            </div>
+          </div>
           <button onclick="refreshDataServer()" class="bg-bpd-blue active:bg-[#003B73] text-white text-[10px] font-extrabold px-3 py-1.5 rounded shadow-md ml-2 transition-all"><i class="fa-solid fa-rotate-right"></i></button>
           <button onclick="cetakPDF()" class="bg-rose-600 active:bg-rose-800 text-white text-[10px] font-extrabold px-3 py-1.5 rounded shadow-md ml-1 transition-all"><i class="fa-solid fa-file-pdf"></i></button>
           <button onclick="exportCSV()" class="bg-emerald-600 active:bg-emerald-800 text-white text-[10px] font-extrabold px-3 py-1.5 rounded shadow-md ml-1 transition-all"><i class="fa-solid fa-file-csv"></i></button>
@@ -343,7 +352,10 @@
             <button onclick="switchMenu('pipeline')" class="rounded-xl bg-blue-50 border border-blue-100 text-blue-800 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-diagram-project mr-1"></i> PIPELINE & TUGAS</button>
           </div>
           <div class="bg-white p-6 rounded-3xl card-shadow">
-            <h2 class="text-sm font-extrabold text-bpd-blue mb-5 flex items-center uppercase tracking-wider"><i class="fa-solid fa-pen-to-square text-bpd-orange mr-2.5 text-lg"></i> INPUT PENAWARAN</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm font-extrabold text-bpd-blue flex items-center uppercase tracking-wider"><i class="fa-solid fa-pen-to-square text-bpd-orange mr-2.5 text-lg"></i> INPUT PENAWARAN</h2>
+              <button type="button" id="gpsStatusBadge" onclick="requestLocationUpdate(true)" class="rounded-full px-3 py-1 text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5"><i class="fa-solid fa-location-crosshairs"></i> <span>Mencari GPS...</span></button>
+            </div>
             <form id="formInput" class="space-y-4">
               <input type="text" id="inputNasabah" name="nasabah" list="nasabahList" oninput="checkNasabahExisting(); this.value = this.value.toUpperCase();" placeholder="NAMA LENGKAP NASABAH" required autocomplete="off" class="input-field w-full p-4 rounded-2xl text-sm font-semibold text-slate-700 uppercase">
               <datalist id="nasabahList"></datalist>
@@ -356,13 +368,25 @@
                       <label class="text-[9px] font-extrabold text-slate-500 uppercase tracking-widest block">STRATEGI</label>
                       <button type="button" onclick="document.getElementById('modalInfoStrategi').classList.remove('hidden')" class="text-blue-500 text-[10px] hover:text-blue-700 transition-colors"><i class="fa-solid fa-circle-question"></i> INFO</button>
                    </div>
-                   <select name="jenis" id="inputJenis" onchange="cekJenis()" required class="input-field w-full p-3.5 rounded-xl text-sm font-semibold text-slate-600 uppercase" style="margin-top: 2px;">
+                   <div class="grid grid-cols-2 gap-1.5 mt-1" id="jenisChips">
+                     <button type="button" data-val="CROSS SELLING" onclick="selectJenisChip('CROSS SELLING')" class="jenis-chip py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-[10px] font-black text-slate-600 text-center">CROSS SELL</button>
+                     <button type="button" data-val="UPSELLING" onclick="selectJenisChip('UPSELLING')" class="jenis-chip py-2.5 px-2 rounded-xl border border-slate-200 bg-slate-50 text-[10px] font-black text-slate-600 text-center">UPSELLING</button>
+                   </div>
+                   <select name="jenis" id="inputJenis" onchange="cekJenis()" required class="hidden">
                        <option value="">PILIH...</option><option value="CROSS SELLING">CROSS SELLING</option><option value="UPSELLING">UPSELLING</option>
                    </select>
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
-                 <select name="metode" id="metode" onchange="cekMetode()" required class="input-field w-full p-4 rounded-2xl text-sm font-semibold text-slate-600 uppercase"><option value="">METODE...</option><option value="TATAP MUKA">TATAP MUKA</option><option value="TELEPON">TELEPON</option><option value="WHATSAPP">WHATSAPP</option></select>
+                 <div>
+                   <label class="text-[9px] font-extrabold text-slate-500 uppercase tracking-widest block mb-1 pl-1">METODE</label>
+                   <div class="grid grid-cols-3 gap-1" id="metodeChips">
+                     <button type="button" data-val="TATAP MUKA" onclick="selectMetodeChip('TATAP MUKA')" class="metode-chip py-2.5 px-1 rounded-xl border border-slate-200 bg-slate-50 text-[9px] font-black text-slate-600"><i class="fa-solid fa-handshake block mb-0.5"></i>TATAP</button>
+                     <button type="button" data-val="TELEPON" onclick="selectMetodeChip('TELEPON')" class="metode-chip py-2.5 px-1 rounded-xl border border-slate-200 bg-slate-50 text-[9px] font-black text-slate-600"><i class="fa-solid fa-phone block mb-0.5"></i>TELP</button>
+                     <button type="button" data-val="WHATSAPP" onclick="selectMetodeChip('WHATSAPP')" class="metode-chip py-2.5 px-1 rounded-xl border border-slate-200 bg-slate-50 text-[9px] font-black text-slate-600"><i class="fa-brands fa-whatsapp block mb-0.5"></i>WA</button>
+                   </div>
+                   <select name="metode" id="metode" onchange="cekMetode()" required class="hidden"><option value="">METODE...</option><option value="TATAP MUKA">TATAP MUKA</option><option value="TELEPON">TELEPON</option><option value="WHATSAPP">WHATSAPP</option></select>
+                 </div>
                  <div>
                    <div class="flex items-center justify-between mb-1 pl-1">
                       <label class="text-[9px] font-extrabold text-slate-500 uppercase tracking-widest block">STATUS PROGRESS</label>
@@ -420,11 +444,18 @@
           </div>
 
           <div class="bg-white p-5 rounded-3xl card-shadow mb-6">
-              <h3 class="font-extrabold text-bpd-blue mb-3 text-sm uppercase tracking-wider flex items-center"><i class="fa-solid fa-chart-area text-bpd-orange mr-2"></i> TREN CLOSING</h3>
+              <div class="flex items-center justify-between mb-3"><h3 class="font-extrabold text-bpd-blue text-sm uppercase tracking-wider flex items-center"><i class="fa-solid fa-chart-area text-bpd-orange mr-2"></i> TREN CLOSING</h3><span class="text-[9px] font-bold text-slate-400"><i class="fa-solid fa-hand-pointer mr-1"></i>Klik titik untuk detail</span></div>
               <div class="w-full h-40"><canvas id="trendChart"></canvas></div>
           </div>
           <div id="leaderboardSection" class="hidden mt-6 pb-4">
-              <h3 class="font-extrabold text-bpd-blue mb-3 text-sm uppercase tracking-wider flex items-center"><i class="fa-solid fa-ranking-star text-bpd-orange mr-2 text-lg"></i> PERINGKAT TIM</h3>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="font-extrabold text-bpd-blue text-sm uppercase tracking-wider flex items-center"><i class="fa-solid fa-ranking-star text-bpd-orange mr-2 text-lg"></i> PERINGKAT TIM</h3>
+                <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1">
+                  <button type="button" onclick="setLeaderboardSort('poin')" id="ldbSort-poin" class="ldb-sort-btn px-2.5 py-1 rounded-lg text-[9px] font-black bg-bpd-blue text-white">POIN</button>
+                  <button type="button" onclick="setLeaderboardSort('closing')" id="ldbSort-closing" class="ldb-sort-btn px-2.5 py-1 rounded-lg text-[9px] font-black text-slate-500">CLOSING</button>
+                  <button type="button" onclick="setLeaderboardSort('percent')" id="ldbSort-percent" class="ldb-sort-btn px-2.5 py-1 rounded-lg text-[9px] font-black text-slate-500">% TARGET</button>
+                </div>
+              </div>
               <div id="hallOfFameCard" class="mb-3"></div>
               <div id="leaderboardContainer" class="space-y-3"></div>
           </div>
@@ -518,13 +549,22 @@
           </div>
           <div class="bg-white rounded-2xl card-shadow p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div><h3 class="text-sm font-black text-slate-800">Detail kasus dan aktivitas</h3><p class="text-[10px] text-slate-500">Gunakan ekspor CSV untuk pengolahan lanjutan.</p></div>
-              <span id="reportDetailCount" class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">0 baris</span>
+              <div><h3 class="text-sm font-black text-slate-800">Detail kasus dan aktivitas</h3><p class="text-[10px] text-slate-500">Klik baris untuk melihat Jejak Nasabah. Klik grafik komposisi untuk filter cepat.</p></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="reportActiveFilterBadge" class="hidden rounded-full bg-blue-50 text-bpd-blue px-2.5 py-1 text-[10px] font-black cursor-pointer" onclick="setReportStatusFilter('ALL')"></span>
+                <input type="text" id="reportTableSearch" oninput="renderReportDetailTable()" placeholder="Cari di tabel..." class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs outline-none focus:border-bpd-blue">
+                <span id="reportDetailCount" class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">0 baris</span>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full min-w-[760px] text-left text-xs">
-                <thead><tr class="text-[9px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                  <th class="py-3 px-2">Nasabah</th><th class="py-3 px-2">Produk</th><th class="py-3 px-2">Status</th><th class="py-3 px-2">Jumlah Aktivitas</th><th class="py-3 px-2">Aktivitas Terakhir</th><th class="py-3 px-2">Tim Terlibat</th>
+                <thead><tr class="text-[9px] uppercase tracking-wider text-slate-500 border-b border-slate-200 select-none">
+                  <th class="py-3 px-2 cursor-pointer hover:text-bpd-blue" onclick="setReportSort('nasabah')">Nasabah <i class="fa-solid fa-sort ml-1 opacity-50"></i></th>
+                  <th class="py-3 px-2 cursor-pointer hover:text-bpd-blue" onclick="setReportSort('produk')">Produk <i class="fa-solid fa-sort ml-1 opacity-50"></i></th>
+                  <th class="py-3 px-2 cursor-pointer hover:text-bpd-blue" onclick="setReportSort('status')">Status <i class="fa-solid fa-sort ml-1 opacity-50"></i></th>
+                  <th class="py-3 px-2 cursor-pointer hover:text-bpd-blue" onclick="setReportSort('logs')">Aktivitas <i class="fa-solid fa-sort ml-1 opacity-50"></i></th>
+                  <th class="py-3 px-2">Aktivitas Terakhir</th>
+                  <th class="py-3 px-2">Tim Terlibat</th>
                 </tr></thead><tbody id="reportDetailRows"></tbody>
               </table>
             </div>
@@ -537,22 +577,62 @@
         <section id="view-admin" class="view-section hidden animate-fade-in space-y-4">
            <div class="rounded-3xl p-5 text-white shadow-lg" style="background:linear-gradient(120deg,#102B46,#2877B8)"><p class="text-[10px] tracking-[.2em] font-extrabold text-blue-200 uppercase">ADMINISTRASI & KONTROL</p><h2 class="text-xl font-black mt-1">Pengelolaan Sistem</h2><p class="text-xs text-blue-100 mt-1">Pengguna, master produk, pemeriksaan sistem, dan akses pengawasan dalam satu area.</p></div>
            <div class="grid grid-cols-3 gap-1 bg-white rounded-2xl card-shadow p-1 mb-2 uppercase"><button onclick="toggleAdminTab('staf')" id="tabAdminStaf" class="admin-tab active">Pengguna</button><button onclick="toggleAdminTab('produk')" id="tabAdminProduk" class="admin-tab">Master Data</button><button onclick="toggleAdminTab('sistem')" id="tabAdminSistem" class="admin-tab">Sistem & Audit</button></div>
-           <div id="adminContentStaf" class="space-y-4"><button onclick="openStaffForm('ADD')" class="w-full bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold py-3 rounded-xl shadow-sm transition-colors uppercase"><i class="fa-solid fa-plus mr-1"></i> TAMBAH PENGGUNA</button><div id="manageStaffContainer" class="space-y-3 pb-4"></div></div>
+           <div id="adminContentStaf" class="space-y-4">
+             <button onclick="openStaffForm('ADD')" class="w-full bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100 text-xs font-bold py-3 rounded-xl shadow-sm transition-colors uppercase"><i class="fa-solid fa-plus mr-1"></i> TAMBAH PENGGUNA</button>
+             <div id="manageStaffContainer" class="space-y-3"></div>
+             <div class="bg-white rounded-2xl card-shadow p-4 border border-slate-200">
+               <h3 class="text-xs font-black text-slate-800 uppercase mb-1"><i class="fa-solid fa-bullseye text-bpd-orange mr-1.5"></i>Target Kinerja Granular (v42)</h3>
+               <p class="text-[10px] text-slate-500 mb-3">Atur target Prospek, Pengajuan, dan Closing per staf pada sheet TARGET_KINERJA.</p>
+               <form id="formAdminTargetV42" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                 <select id="tgtStaffSelect" required class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold col-span-2 sm:col-span-1"><option value="">Pilih Staf...</option></select>
+                 <select id="tgtPeriode" class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold"><option value="BULANAN">BULANAN</option><option value="TRIWULAN">TRIWULAN</option><option value="TAHUNAN">TAHUNAN</option></select>
+                 <input id="tgtTahun" type="number" value="2026" class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold" placeholder="Tahun">
+                 <input id="tgtProspek" type="number" min="0" placeholder="Target Prospek" class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold">
+                 <input id="tgtPengajuan" type="number" min="0" placeholder="Target Pengajuan" class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold">
+                 <input id="tgtClosing" type="number" min="0" placeholder="Target Closing" class="border border-slate-200 rounded-xl p-2.5 text-xs font-bold">
+                 <button type="submit" class="col-span-2 sm:col-span-3 rounded-xl bg-[#102B46] text-white font-black text-xs py-2.5 uppercase shadow-sm">SIMPAN TARGET KINERJA</button>
+               </form>
+             </div>
+           </div>
            <div id="adminContentProduk" class="space-y-4 hidden"><button onclick="openProductForm('ADD')" class="w-full bg-indigo-50 text-indigo-600 border border-indigo-200 hover:bg-indigo-100 text-xs font-bold py-3 rounded-xl shadow-sm transition-colors uppercase"><i class="fa-solid fa-plus mr-1"></i> TAMBAH PRODUK BARU</button><div id="manageProductContainer" class="space-y-3 pb-4"></div></div>
            <div id="adminContentSistem" class="hidden space-y-3">
-             <div class="bg-white rounded-2xl card-shadow p-4"><div class="flex items-start gap-3"><div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-heart-pulse"></i></div><div class="flex-1"><h3 class="text-sm font-black text-slate-800">Kesehatan sistem</h3><p class="text-xs text-slate-500 mt-1">Jalankan pemeriksaan skema database dan komponen backend yang tersedia.</p><button onclick="openAdminSystemHealth()" class="mt-3 rounded-xl bg-bpd-blue text-white px-4 py-2.5 text-xs font-extrabold"><i class="fa-solid fa-stethoscope mr-1"></i> PERIKSA SISTEM</button></div></div></div>
+             <div class="bg-white rounded-2xl card-shadow p-4">
+               <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                 <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-heart-pulse"></i></div><div><h3 class="text-sm font-black text-slate-800">Kesehatan Skema Database</h3><p class="text-xs text-slate-500">Periksa seluruh sheet dan kapasitas baris backend v38/v42.</p></div></div>
+                 <button type="button" onclick="v38CheckHealth('adminHealthBox')" class="rounded-xl bg-bpd-blue text-white px-4 py-2.5 text-xs font-extrabold"><i class="fa-solid fa-stethoscope mr-1"></i> PERIKSA SISTEM</button>
+               </div>
+               <div id="adminHealthBox" class="mt-2"></div>
+             </div>
+             <div class="bg-white rounded-2xl card-shadow p-4">
+               <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                 <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass-chart"></i></div><div><h3 class="text-sm font-black text-slate-800">Audit Kualitas Data (v42)</h3><p class="text-xs text-slate-500">Deteksi nomor HP ganda, nama kembar, dan kelengkapan data master.</p></div></div>
+                 <button type="button" onclick="v42RunAuditUI('adminAuditResult')" class="rounded-xl bg-[#102B46] text-white px-4 py-2.5 text-xs font-extrabold"><i class="fa-solid fa-shield-halved mr-1"></i> JALANKAN AUDIT</button>
+               </div>
+               <div id="adminAuditResult" class="mt-2"></div>
+             </div>
              <div class="bg-white rounded-2xl card-shadow p-4"><div class="flex items-start gap-3"><div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="flex-1"><h3 class="text-sm font-black text-slate-800">Riwayat & pengawasan</h3><p class="text-xs text-slate-500 mt-1">Buka histori aktivitas untuk meninjau catatan kerja dan status berdasarkan filter.</p><button onclick="switchMenu('riwayat')" class="mt-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 px-4 py-2.5 text-xs font-extrabold">BUKA RIWAYAT AKTIVITAS</button></div></div></div>
-             <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[10px] leading-relaxed text-slate-600">Catatan: halaman ini hanya menampilkan fungsi pengawasan yang tersedia pada implementasi saat ini. Tidak ada menu audit baru yang mengklaim membaca log server secara langsung; untuk audit formal, gunakan data sumber dan prosedur internal yang berlaku.</div>
            </div>
         </section>
 
         <!-- Customer 360 must live inside the shared main content container; placing it after #mainApp creates a blank gap equal to the dashboard height. -->
   <section id="view-v38" class="view-section hidden animate-fade-in space-y-4 pb-8">
     <div class="rounded-3xl p-5 md:p-7 text-white shadow-lg" style="background:linear-gradient(120deg,#102B46,#2877B8)">
-      <div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] font-black tracking-[.2em] uppercase text-blue-100">CRM PRO • CUSTOMER 360 WORKSPACE</p><h2 class="text-2xl md:text-3xl font-black mt-2">Pusat Operasional</h2><p class="text-sm text-blue-100 mt-2 max-w-2xl">Profil nasabah, agenda tindak lanjut, dan pengajuan dalam satu workspace.</p></div><button onclick="v38Refresh()" class="rounded-xl bg-white/15 hover:bg-white/25 px-4 py-3 text-xs font-black"><i class="fa-solid fa-rotate mr-2"></i>MUAT ULANG</button></div>
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-black tracking-[.2em] uppercase text-blue-100">CRM PRO • CUSTOMER 360 WORKSPACE</p>
+          <h2 class="text-2xl md:text-3xl font-black mt-2">Pusat Operasional Nasabah</h2>
+          <p class="text-sm text-blue-100 mt-2 max-w-2xl">Profil nasabah 360°, agenda tindak lanjut, dan pipeline pengajuan interaktif.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="v38OpenCustomerModal()" class="rounded-xl bg-[#F47A20] hover:bg-[#e06a14] text-white px-4 py-2.5 text-xs font-black shadow-md"><i class="fa-solid fa-user-plus mr-1.5"></i>+ NASABAH</button>
+          <button type="button" onclick="v38OpenFollowModal()" class="rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2.5 text-xs font-black"><i class="fa-solid fa-calendar-plus mr-1.5"></i>+ FOLLOW-UP</button>
+          <button type="button" onclick="v38OpenAppModal()" class="rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2.5 text-xs font-black"><i class="fa-solid fa-file-circle-plus mr-1.5"></i>+ PENGAJUAN</button>
+          <button type="button" onclick="v38Refresh()" class="rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2.5 text-xs font-black"><i class="fa-solid fa-rotate"></i></button>
+        </div>
+      </div>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button onclick="switchMenu('crm')" class="rounded-xl bg-white border border-slate-200 text-slate-700 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-address-card mr-1"></i> CRM LANJUTAN</button>
+      <button onclick="switchMenu('crm')" class="rounded-xl bg-white border border-slate-200 text-slate-700 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-table-columns mr-1"></i> KANBAN & CRM LANJUTAN</button>
       <button onclick="switchMenu('riwayat')" class="rounded-xl bg-white border border-slate-200 text-slate-700 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-clock-rotate-left mr-1"></i> RIWAYAT & ARSIP</button>
       <button onclick="switchMenu('input')" class="rounded-xl bg-orange-50 border border-orange-100 text-orange-800 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-plus mr-1"></i> CATAT AKTIVITAS</button>
       <button id="v39AdminHealthShortcut" onclick="v38CheckHealth()" class="hidden rounded-xl bg-slate-100 border border-slate-200 text-slate-700 px-3 py-2 text-[10px] font-extrabold"><i class="fa-solid fa-heart-pulse mr-1"></i> CEK KESEHATAN SISTEM</button>
@@ -560,20 +640,41 @@
     <div id="v38Status" class="hidden rounded-xl p-3 text-sm font-bold"></div>
     <div id="v38Kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><div><h3 class="font-black text-slate-800">Profil nasabah</h3><p class="text-xs text-slate-500 mt-1">Pencarian, data dasar, dan pencegahan duplikasi.</p></div><span class="rounded-xl bg-blue-50 text-blue-700 p-3"><i class="fa-solid fa-address-card"></i></span></div>
-        <form id="v38CustomerForm" class="grid grid-cols-1 md:grid-cols-2 gap-3"><input id="v38CustName" required maxlength="180" placeholder="Nama lengkap nasabah *" class="border rounded-xl p-3 text-sm"><input id="v38CustPhone" maxlength="30" placeholder="Nomor HP" class="border rounded-xl p-3 text-sm"><input id="v38CustEmail" type="email" placeholder="Email" class="border rounded-xl p-3 text-sm"><select id="v38CustSegment" class="border rounded-xl p-3 text-sm"><option>UMUM</option><option>PERORANGAN</option><option>UMKM</option><option>BADAN USAHA</option><option>PRIORITAS</option></select><input id="v38CustAddress" maxlength="500" placeholder="Alamat" class="border rounded-xl p-3 text-sm md:col-span-2"><input id="v38CustPotential" maxlength="500" placeholder="Produk potensial (pisahkan dengan koma)" class="border rounded-xl p-3 text-sm md:col-span-2"><textarea id="v38CustNote" maxlength="1000" placeholder="Catatan ringkas (hindari data sensitif yang tidak diperlukan)" class="border rounded-xl p-3 text-sm md:col-span-2" rows="2"></textarea><button class="rounded-xl bg-[#102B46] text-white font-black text-sm p-3 md:col-span-2">SIMPAN PROFIL NASABAH</button></form>
-        <div class="mt-5"><input id="v38CustomerSearch" oninput="v38RenderCustomers()" placeholder="Cari nama / nomor HP..." class="w-full border rounded-xl p-3 text-sm"><div id="v38Customers" class="mt-3 space-y-2"></div></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div><h3 class="font-black text-slate-800">Daftar Profil Nasabah</h3><p class="text-xs text-slate-500 mt-0.5">Klik kartu untuk melihat tampilan 360° & timeline.</p></div>
+          <button type="button" onclick="v38OpenCustomerModal()" class="rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 text-[10px] font-black"><i class="fa-solid fa-plus mr-1"></i>TAMBAH</button>
+        </div>
+        <div id="v38SegmentChips" class="flex flex-wrap gap-1.5 mb-3"></div>
+        <input id="v38CustomerSearch" oninput="v38RenderCustomers()" placeholder="Cari nama, no HP, alamat, atau produk potensial..." class="w-full border border-slate-200 rounded-xl p-3 text-sm mb-3">
+        <div id="v38Customers" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
       </div>
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm"><div class="flex items-center justify-between mb-4"><div><h3 class="font-black text-slate-800">Agenda tindak lanjut</h3><p class="text-xs text-slate-500 mt-1">Prioritas, jadwal, hasil, dan status tugas.</p></div><span class="rounded-xl bg-amber-50 text-amber-700 p-3"><i class="fa-solid fa-calendar-check"></i></span></div>
-        <form id="v38FollowForm" class="grid grid-cols-1 md:grid-cols-2 gap-3"><select id="v38FollowCustomer" required class="border rounded-xl p-3 text-sm md:col-span-2"><option value="">Pilih nasabah *</option></select><input id="v38FollowProduct" required placeholder="Produk / kebutuhan" class="border rounded-xl p-3 text-sm"><input id="v38FollowDue" type="datetime-local" required class="border rounded-xl p-3 text-sm"><select id="v38FollowPriority" class="border rounded-xl p-3 text-sm"><option>NORMAL</option><option>TINGGI</option><option>URGENT</option></select><input id="v38FollowNote" maxlength="1000" placeholder="Agenda / catatan" class="border rounded-xl p-3 text-sm"><button class="rounded-xl bg-[#2877B8] text-white font-black text-sm p-3 md:col-span-2">JADWALKAN FOLLOW-UP</button></form>
-        <div id="v38Tasks" class="mt-4 space-y-2"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div><h3 class="font-black text-slate-800">Agenda Tindak Lanjut</h3><p class="text-xs text-slate-500 mt-0.5">Prioritas, jadwal, dan penyelesaian cepat.</p></div>
+          <button type="button" onclick="v38OpenFollowModal()" class="rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-2 text-[10px] font-black"><i class="fa-solid fa-plus mr-1"></i>JADWALKAN</button>
+        </div>
+        <div id="v38Tasks" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
       </div>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm"><div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-black text-slate-800">Pipeline pengajuan</h3><p class="text-xs text-slate-500 mt-1">Tahapan, PIC, dan kelengkapan dokumen. Nilai plafon bersifat indikatif.</p></div><button onclick="v38ExportApplications()" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-black text-slate-700"><i class="fa-solid fa-file-csv mr-2"></i>EKSPOR CSV</button></div>
-      <form id="v38ApplicationForm" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mt-4"><select id="v38AppCustomer" required class="border rounded-xl p-3 text-sm"><option value="">Pilih nasabah *</option></select><input id="v38AppProduct" required placeholder="Produk" class="border rounded-xl p-3 text-sm"><select id="v38AppType" class="border rounded-xl p-3 text-sm"><option>KREDIT</option><option>DANA</option><option>LAYANAN</option></select><select id="v38AppStatus" class="border rounded-xl p-3 text-sm"><option>DRAF</option><option>DOKUMEN</option><option>ANALISIS</option><option>PENGAJUAN</option><option>DISETUJUI</option><option>DIREALISASI</option><option>DITOLAK</option><option>BATAL</option></select><input id="v38AppLimit" type="number" min="0" step="1000000" placeholder="Plafon indikatif (Rp)" class="border rounded-xl p-3 text-sm"><input id="v38AppDocsRequired" type="number" min="0" max="100" placeholder="Dokumen wajib" class="border rounded-xl p-3 text-sm"><input id="v38AppDocsComplete" type="number" min="0" max="100" placeholder="Dokumen lengkap" class="border rounded-xl p-3 text-sm"><input id="v38AppNote" maxlength="1000" placeholder="Catatan / langkah berikutnya" class="border rounded-xl p-3 text-sm"><button class="rounded-xl bg-[#102B46] text-white font-black text-sm p-3 md:col-span-2 xl:col-span-4">BUAT PENGAJUAN</button></form>
-      <div id="v38Applications" class="mt-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 md:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div><h3 class="font-black text-slate-800">Pipeline Pengajuan</h3><p class="text-xs text-slate-500 mt-0.5">Ubah tahap atau tambah dokumen langsung dari kartu pengajuan.</p></div>
+        <div class="flex gap-2">
+          <button type="button" onclick="v38OpenAppModal()" class="rounded-xl bg-[#102B46] text-white px-3.5 py-2 text-xs font-black"><i class="fa-solid fa-plus mr-1"></i>BUAT PENGAJUAN</button>
+          <button type="button" onclick="v38ExportApplications()" class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-black text-slate-700"><i class="fa-solid fa-file-csv mr-1.5"></i>EKSPOR CSV</button>
+        </div>
+      </div>
+      <div id="v38AppFilterChips" class="flex flex-wrap gap-1.5 mb-4"></div>
+      <div id="v38Applications" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </div>
-    <div id="v38AdminHealthWrap" class="hidden bg-slate-50 rounded-2xl border border-slate-200 p-4"><div class="flex items-center justify-between"><div><h3 class="font-black text-slate-800">Kesehatan sistem</h3><p class="text-xs text-slate-500 mt-1">Pemeriksaan skema database v38.</p></div><button onclick="v38CheckHealth()" class="rounded-xl bg-slate-800 text-white px-3 py-2 text-xs font-black">PERIKSA</button></div><pre id="v38Health" class="text-xs whitespace-pre-wrap mt-3 text-slate-600"></pre></div>
+    <div id="v38AdminHealthWrap" class="hidden bg-slate-50 rounded-2xl border border-slate-200 p-4">
+      <div class="flex items-center justify-between">
+        <div><h3 class="font-black text-slate-800">Kesehatan Sistem</h3><p class="text-xs text-slate-500 mt-0.5">Pemeriksaan visual skema database v38/v42.</p></div>
+        <button type="button" onclick="v38CheckHealth()" class="rounded-xl bg-slate-800 text-white px-3 py-2 text-xs font-black">PERIKSA</button>
+      </div>
+      <div id="v38Health" class="mt-3"></div>
+    </div>
   </section>
 
       </main>
@@ -589,6 +690,151 @@
     </div>
   </div>
   <div id="appLoadingOverlay" class="hidden fixed inset-0 z-[1200] flex items-center justify-center p-6 no-print" role="status" aria-live="polite"><div class="absolute inset-0 bg-slate-950/55 backdrop-blur-md"></div><div class="relative w-full max-w-xs rounded-3xl bg-white p-7 text-center shadow-2xl border border-white/60 animate-fade-in"><div class="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[26px] bg-gradient-to-br from-[#103B63] to-[#1677B9] text-white shadow-lg"><i class="fa-solid fa-layer-group text-3xl"></i><span class="absolute -right-1 -top-1 h-5 w-5 rounded-full border-4 border-white bg-[#F47A20] animate-pulse"></span></div><p class="text-[10px] font-black uppercase tracking-[.22em] text-blue-700">CRM SUPER APP</p><h2 id="appLoadingTitle" class="mt-2 text-lg font-black text-slate-800">Menyiapkan ruang kerja</h2><p id="appLoadingMessage" class="mt-2 text-xs leading-relaxed text-slate-500">Menghubungkan data dan menyiapkan akun Anda…</p><div class="mt-5 h-2 overflow-hidden rounded-full bg-slate-100"><div class="crm-loading-bar h-full rounded-full bg-gradient-to-r from-[#075AA6] via-[#2B7EB7] to-[#F47A20]"></div></div><p class="mt-3 text-[10px] font-semibold text-slate-400">Mohon tunggu, jangan tutup aplikasi.</p></div></div>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[2000] flex flex-col gap-2 max-w-xs w-[calc(100%-2rem)] pointer-events-none no-print"></div>
+
+  <!-- CUSTOM CONFIRMATION MODAL -->
+  <div id="modalConfirm" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1900] flex items-center justify-center p-4 animate-fade-in no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-question"></i></div>
+        <h3 id="confirmTitle" class="font-black text-slate-800 text-base uppercase">Konfirmasi</h3>
+      </div>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed mb-5"></p>
+      <div class="flex gap-2">
+        <button type="button" id="confirmBtnCancel" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl text-xs uppercase">Batal</button>
+        <button type="button" id="confirmBtnOk" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-black py-3 rounded-xl text-xs uppercase shadow-md">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHATSAPP TEMPLATE PICKER MODAL -->
+  <div id="modalWaTemplate" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1600] flex items-center justify-center p-4 animate-fade-in no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-black text-slate-800 text-sm uppercase"><i class="fa-brands fa-whatsapp text-emerald-500 mr-2 text-base"></i>PILIH TEMPLATE WA</h3>
+          <p id="waTplTarget" class="text-[10px] font-bold text-slate-400 uppercase mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeWaTemplateModal()" class="text-slate-400 bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="waTplList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- V38 MODAL: TAMBAH / EDIT PROFIL NASABAH -->
+  <div id="modalV38CustomerForm" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1500] flex items-center justify-center p-4 overflow-y-auto no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl my-auto">
+      <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+        <h3 id="v38CustModalTitle" class="font-black text-slate-800 text-sm uppercase"><i class="fa-solid fa-user-plus text-blue-600 mr-2"></i>TAMBAH PROFIL NASABAH</h3>
+        <button type="button" onclick="v38CloseCustomerModal()" class="text-slate-400 bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="v38CustomerForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="hidden" id="v38CustId" value="">
+        <input id="v38CustName" required maxlength="180" placeholder="Nama lengkap nasabah *" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2">
+        <input id="v38CustPhone" maxlength="30" placeholder="Nomor HP / WhatsApp" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <input id="v38CustEmail" type="email" placeholder="Email" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <select id="v38CustSegment" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2">
+          <option value="UMUM">UMUM</option><option value="PERORANGAN">PERORANGAN</option><option value="UMKM">UMKM</option><option value="BADAN USAHA">BADAN USAHA</option><option value="PRIORITAS">PRIORITAS</option>
+        </select>
+        <input id="v38CustAddress" maxlength="500" placeholder="Alamat" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2">
+        <input id="v38CustPotential" maxlength="500" placeholder="Produk potensial (pisahkan dengan koma)" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2">
+        <textarea id="v38CustNote" maxlength="1000" placeholder="Catatan ringkas" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2" rows="2"></textarea>
+        <div class="sm:col-span-2 flex gap-2 pt-2">
+          <button type="button" onclick="v38CloseCustomerModal()" class="flex-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs p-3 uppercase">Batal</button>
+          <button type="submit" class="flex-1 rounded-xl bg-[#102B46] text-white font-black text-xs p-3 uppercase shadow-md">SIMPAN PROFIL NASABAH</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- V38 MODAL: JADWALKAN FOLLOW-UP -->
+  <div id="modalV38FollowForm" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1500] flex items-center justify-center p-4 overflow-y-auto no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl my-auto">
+      <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+        <h3 class="font-black text-slate-800 text-sm uppercase"><i class="fa-solid fa-calendar-plus text-blue-600 mr-2"></i>JADWALKAN FOLLOW-UP</h3>
+        <button type="button" onclick="v38CloseFollowModal()" class="text-slate-400 bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="v38FollowForm" class="grid grid-cols-1 gap-3">
+        <select id="v38FollowCustomer" required class="border border-slate-200 rounded-xl p-3 text-sm"><option value="">Pilih nasabah *</option></select>
+        <input id="v38FollowProduct" required placeholder="Produk / kebutuhan *" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <input id="v38FollowDue" type="datetime-local" required class="border border-slate-200 rounded-xl p-3 text-xs">
+          <select id="v38FollowPriority" class="border border-slate-200 rounded-xl p-3 text-sm"><option>NORMAL</option><option>TINGGI</option><option>URGENT</option></select>
+        </div>
+        <input id="v38FollowNote" maxlength="1000" placeholder="Agenda / catatan" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="v38CloseFollowModal()" class="flex-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs p-3 uppercase">Batal</button>
+          <button type="submit" class="flex-1 rounded-xl bg-[#2877B8] text-white font-black text-xs p-3 uppercase shadow-md">JADWALKAN FOLLOW-UP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- V38 MODAL: SELESAIKAN FOLLOW-UP (INTERAKTIF) -->
+  <div id="modalV38Complete" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1550] flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-black text-slate-800 text-sm uppercase"><i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i>SELESAIKAN FOLLOW-UP</h3>
+          <p id="v38CompHeader" class="text-[11px] font-bold text-slate-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="v38CloseCompleteModal()" class="text-slate-400 bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="v38CompleteForm" class="space-y-3">
+        <input type="hidden" id="v38CompTaskId"><input type="hidden" id="v38CompNasabahId"><input type="hidden" id="v38CompNasabahNama"><input type="hidden" id="v38CompProduk">
+        <div>
+          <p class="text-[10px] font-extrabold text-slate-500 uppercase mb-1.5">Pilihan Hasil Cepat</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="v38PickOutcomeChip('Sudah dihubungi, nasabah berminat')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">Berminat</button>
+            <button type="button" onclick="v38PickOutcomeChip('Minta dijadwalkan ulang')" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200">Jadwal Ulang</button>
+            <button type="button" onclick="v38PickOutcomeChip('Menunggu kelengkapan dokumen')" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold border border-blue-200">Tunggu Dokumen</button>
+            <button type="button" onclick="v38PickOutcomeChip('Telepon/WA belum direspons')" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold border border-slate-200">Belum Direspons</button>
+          </div>
+        </div>
+        <textarea id="v38CompHasil" required rows="2" placeholder="Hasil tindak lanjut..." class="w-full border border-slate-200 rounded-xl p-3 text-sm"></textarea>
+        <label class="flex items-center gap-2 bg-blue-50/60 border border-blue-100 p-3 rounded-xl cursor-pointer text-xs font-bold text-blue-900">
+          <input type="checkbox" id="v38CompNextCheck" onchange="document.getElementById('v38CompNextWrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4">
+          <span>Langsung buat jadwal follow-up berikutnya</span>
+        </label>
+        <div id="v38CompNextWrap" class="hidden">
+          <label class="text-[10px] font-extrabold text-slate-500 uppercase block mb-1">Jadwal Berikutnya</label>
+          <input type="datetime-local" id="v38CompNextDue" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs font-bold">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="v38CloseCompleteModal()" class="flex-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs p-3 uppercase">Batal</button>
+          <button type="submit" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs p-3 uppercase shadow-md">KONFIRMASI SELESAI</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- V38 MODAL: BUAT / EDIT PENGAJUAN -->
+  <div id="modalV38AppForm" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[1500] flex items-center justify-center p-4 overflow-y-auto no-print" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl my-auto">
+      <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+        <h3 id="v38AppModalTitle" class="font-black text-slate-800 text-sm uppercase"><i class="fa-solid fa-file-circle-plus text-blue-600 mr-2"></i>BUAT PENGAJUAN BARU</h3>
+        <button type="button" onclick="v38CloseAppModal()" class="text-slate-400 bg-slate-100 rounded-full w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="v38ApplicationForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="hidden" id="v38AppId" value="">
+        <select id="v38AppCustomer" required class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2"><option value="">Pilih nasabah *</option></select>
+        <input id="v38AppProduct" required placeholder="Produk *" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <select id="v38AppType" class="border border-slate-200 rounded-xl p-3 text-sm"><option>KREDIT</option><option>DANA</option><option>LAYANAN</option></select>
+        <select id="v38AppStatus" class="border border-slate-200 rounded-xl p-3 text-sm"><option>DRAF</option><option>DOKUMEN</option><option>ANALISIS</option><option>PENGAJUAN</option><option>DISETUJUI</option><option>DIREALISASI</option><option>DITOLAK</option><option>BATAL</option></select>
+        <input id="v38AppLimit" type="number" min="0" step="1000000" placeholder="Plafon indikatif (Rp)" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <input id="v38AppDocsRequired" type="number" min="0" max="100" placeholder="Dokumen wajib" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <input id="v38AppDocsComplete" type="number" min="0" max="100" placeholder="Dokumen lengkap" class="border border-slate-200 rounded-xl p-3 text-sm">
+        <input id="v38AppNote" maxlength="1000" placeholder="Catatan / langkah berikutnya" class="border border-slate-200 rounded-xl p-3 text-sm sm:col-span-2">
+        <div class="sm:col-span-2 flex gap-2 pt-2">
+          <button type="button" onclick="v38CloseAppModal()" class="flex-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs p-3 uppercase">Batal</button>
+          <button type="submit" class="flex-1 rounded-xl bg-[#102B46] text-white font-black text-xs p-3 uppercase shadow-md">SIMPAN PENGAJUAN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
 <div id="printArea" class="hidden"></div>
 
   <script>
@@ -696,15 +942,37 @@
         const response = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: actionName, data: payload }), headers: { "Content-Type": "text/plain;charset=utf-8" } });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const json = await response.json(); if (!json.success) throw new Error(json.msg || 'Permintaan gagal'); return json.data;
-      } catch (error) { alert("Server Error: " + error.message); throw error; }
+      } catch (error) { showToast("Server Error: " + error.message, "error"); throw error; }
     }
 
     let activeUser = { id: '', role: '', nama: '' }; let adminSessionPin = ''; let activeSessionToken = ''; let latitude = 0, longitude = 0; 
     let printData = { stats: {}, activeTasks: [], delegatedTasks: [], history: [], leaderboard: [], uniqueNasabah: [], trendData: [], trendLabels: [] };
     let allUsers = []; let allProducts = []; let compressedImageBase64 = null; let myChart = null;
 
-    function requestLocationUpdate() {
-        if(navigator.geolocation) { navigator.geolocation.getCurrentPosition( p => { latitude = p.coords.latitude; longitude = p.coords.longitude; }, e => { console.warn("GPS Alert:", e.message); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 } ); }
+    function requestLocationUpdate(manual = false) {
+        const badge = document.getElementById('gpsStatusBadge');
+        if (badge && manual) { badge.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Memperbarui GPS...</span>'; }
+        if(navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                p => {
+                    latitude = p.coords.latitude; longitude = p.coords.longitude;
+                    if (badge) {
+                        badge.className = 'rounded-full px-3 py-1 text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5';
+                        badge.innerHTML = '<i class="fa-solid fa-location-dot"></i> <span>GPS Terkunci</span>';
+                    }
+                    if (manual) showToast('Lokasi GPS berhasil dikunci.', 'success');
+                },
+                e => {
+                    console.warn("GPS Alert:", e.message);
+                    if (badge) {
+                        badge.className = 'rounded-full px-3 py-1 text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1.5';
+                        badge.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> <span>GPS Belum Aktif (Klik)</span>';
+                    }
+                    if (manual) showToast('Gagal mengunci GPS. Pastikan izin lokasi aktif.', 'warning');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
     }
 
     function initGateway(initData) {
@@ -868,7 +1136,7 @@
       const root=document.getElementById('crm-board'); if(!root)return;
       const history=data.history||[]; const stages=[{key:'PROSPEK',label:'Prospek',tone:'amber'},{key:'CLOSING',label:'Closing',tone:'emerald'},{key:'DITOLAK',label:'Ditolak / Lost',tone:'rose'}];
       const total=history.length||1;
-      root.innerHTML = `<div class="bg-white p-4 rounded-2xl card-shadow"><div class="flex justify-between items-center"><div><h3 class="font-black text-sm">Pipeline visual</h3><p class="text-[10px] text-slate-400 mt-1">Ringkasan kasus unik yang dapat diakses</p></div><span class="text-xs font-black text-bpd-blue">${history.length} KASUS</span></div><div class="h-2 rounded-full overflow-hidden flex mt-4 bg-slate-100">${stages.map(st=>`<div class="h-full ${st.key==='PROSPEK'?'bg-amber-400':st.key==='CLOSING'?'bg-emerald-500':'bg-rose-400'}" style="width:${history.filter(h=>h.statusAkhir===st.key).length/total*100}%"></div>`).join('')}</div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-3">${stages.map(st=>{const items=history.filter(h=>h.statusAkhir===st.key);const color=st.key==='PROSPEK'?'amber':st.key==='CLOSING'?'emerald':'rose';return `<div class="bg-${color}-50/60 border border-${color}-100 rounded-2xl p-3"><div class="flex justify-between items-center mb-3"><h4 class="text-xs font-black text-${color}-700 uppercase">${st.label}</h4><span class="rounded-full bg-white px-2 py-1 text-xs font-black">${items.length}</span></div><div class="space-y-2">${items.slice(0,30).map(h=>`<button class="w-full text-left bg-white p-3 rounded-xl border border-slate-100" onclick="showCustomerDetail('${crmEsc(h.hp).replace(/'/g,"\\'")}','${crmEsc(h.produk).replace(/'/g,"\\'")}')"><p class="text-[11px] font-black text-slate-800">${crmEsc(h.nasabah)}</p><p class="text-[9px] text-slate-500 mt-1">${crmEsc(h.produk)} · ${crmEsc(h.tim||'')}</p><p class="text-[9px] text-slate-400 mt-1">${(h.logs||[]).length} catatan riwayat</p></button>`).join('')||'<p class="text-[10px] text-slate-400 py-4 text-center">Belum ada kasus</p>'}</div></div>`}).join('')}</div>`;
+      root.innerHTML = `<div class="bg-white p-4 rounded-2xl card-shadow"><div class="flex justify-between items-center"><div><h3 class="font-black text-sm">Pipeline Visual Interaktif (Kanban)</h3><p class="text-[10px] text-slate-400 mt-1">Seret kartu ke kolom lain untuk ubah status, atau klik tombol pindah cepat.</p></div><span class="text-xs font-black text-bpd-blue">${history.length} KASUS</span></div><div class="h-2 rounded-full overflow-hidden flex mt-4 bg-slate-100">${stages.map(st=>`<div class="h-full ${st.key==='PROSPEK'?'bg-amber-400':st.key==='CLOSING'?'bg-emerald-500':'bg-rose-400'}" style="width:${history.filter(h=>h.statusAkhir===st.key).length/total*100}%"></div>`).join('')}</div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-3">${stages.map(st=>{const items=history.filter(h=>h.statusAkhir===st.key);const color=st.key==='PROSPEK'?'amber':st.key==='CLOSING'?'emerald':'rose';return `<div ondragover="boardDragOver(event)" ondragleave="boardDragLeave(event)" ondrop="boardDrop(event,'${st.key}')" class="bg-${color}-50/60 border border-${color}-100 rounded-2xl p-3 transition-all min-h-[200px]"><div class="flex justify-between items-center mb-3"><h4 class="text-xs font-black text-${color}-700 uppercase">${st.label}</h4><span class="rounded-full bg-white px-2 py-1 text-xs font-black">${items.length}</span></div><div class="space-y-2">${items.slice(0,30).map(h=>{const sHp=crmEsc(h.hp||'0').replace(/'/g,"\\'");const sProd=crmEsc(h.produk||'').replace(/'/g,"\\'");const sNsb=crmEsc(h.nasabah||'').replace(/'/g,"\\'");return `<div draggable="true" ondragstart="boardDragStart(event,'${sHp}','${sProd}','${sNsb}','${st.key}')" class="bg-white p-3 rounded-xl border border-slate-100 hover:border-blue-300 shadow-sm cursor-grab active:cursor-grabbing"><div onclick="showCustomerDetail('${sHp}','${sProd}')" class="cursor-pointer"><p class="text-[11px] font-black text-slate-800">${crmEsc(h.nasabah)}</p><p class="text-[9px] text-slate-500 mt-1">${crmEsc(h.produk)} · ${crmEsc(h.tim||'')}</p><p class="text-[9px] text-slate-400 mt-1">${(h.logs||[]).length} catatan riwayat</p></div><div class="mt-2 pt-2 border-t border-slate-100 flex justify-end"><button type="button" onclick="openModalUpdate('${sHp}','${sProd}','${sNsb}')" class="text-[9px] font-black text-bpd-blue bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-lg"><i class="fa-solid fa-arrows-left-right mr-1"></i>UBAH STATUS</button></div></div>`;}).join('')||'<p class="text-[10px] text-slate-400 py-6 text-center border border-dashed border-slate-200 rounded-xl">Tarik kartu ke sini</p>'}</div></div>`}).join('')}</div>`;
     }
     function renderSupervisorOutcomes(data) {
       const root=document.getElementById('crm-results'); if(!root)return;
@@ -940,7 +1208,7 @@
       root.innerHTML = kpis.map(k => `<div class="bg-white rounded-2xl card-shadow p-4 min-w-0"><div class="flex items-start justify-between gap-2"><p class="text-[9px] font-extrabold tracking-wider text-slate-500 uppercase">${crmEsc(k.label)}</p><span class="w-8 h-8 rounded-xl flex items-center justify-center ${toneMap[k.tone]}"><i class="fa-solid ${k.icon}"></i></span></div><p class="text-2xl md:text-3xl font-black text-slate-900 mt-2 break-words">${crmEsc(k.value)}</p><p class="text-[9px] leading-relaxed text-slate-500 mt-1">${crmEsc(k.sub)}</p></div>`).join('');
       const maxStatus = Math.max(1, closing, prospect, rejected);
       const barColors = {CLOSING:'#16835D',PROSPEK:'#D99016',DITOLAK:'#C2415D'};
-      document.getElementById('reportPipelineBars').innerHTML = Object.entries(statusCount).map(([name,count]) => `<div><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-700">${name}</span><span class="font-black text-slate-900">${count} <span class="text-slate-400 font-medium">(${total ? (count/total*100).toFixed(1) : '0.0'}%)</span></span></div><div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:${count/maxStatus*100}%;background:${barColors[name]}"></div></div></div>`).join('');
+      document.getElementById('reportPipelineBars').innerHTML = Object.entries(statusCount).map(([name,count]) => `<div onclick="setReportStatusFilter('${name}')" class="cursor-pointer p-2 -mx-2 rounded-xl hover:bg-slate-50 transition-colors" title="Klik untuk filter tabel"><div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-700">${name} <i class="fa-solid fa-filter text-[9px] text-slate-400 ml-1"></i></span><span class="font-black text-slate-900">${count} <span class="text-slate-400 font-medium">(${total ? (count/total*100).toFixed(1) : '0.0'}%)</span></span></div><div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full transition-all" style="width:${count/maxStatus*100}%;background:${barColors[name]}"></div></div></div>`).join('');
       const followUpRate = (data.activeTasks || []).length + (data.delegatedTasks || []).length;
       const insights = [
         {title:'Prospek yang masih terbuka', value:prospect, note:'Perlu rencana tindak lanjut dan pemantauan aging.'},
@@ -949,11 +1217,7 @@
         {title:'Kualitas interpretasi', value:'Perlu konteks', note:'Rasio ini bukan konversi kohort. Bandingkan periode dan definisi KPI yang sama.'}
       ];
       document.getElementById('reportInsights').innerHTML = insights.map((x,i) => `<div class="flex gap-3 rounded-xl p-3 ${i===1?'bg-blue-50':'bg-slate-50'}"><div class="w-8 h-8 shrink-0 rounded-lg bg-white flex items-center justify-center text-blue-800 font-black">${i+1}</div><div class="min-w-0 flex-1"><div class="flex flex-wrap justify-between gap-2"><p class="text-xs font-extrabold text-slate-800">${crmEsc(x.title)}</p><span class="text-xs font-black text-blue-900">${crmEsc(x.value)}</span></div><p class="text-[10px] text-slate-500 mt-1 leading-relaxed">${crmEsc(x.note)}</p></div></div>`).join('');
-      document.getElementById('reportDetailCount').innerText = `${cases.length} kasus`;
-      document.getElementById('reportDetailRows').innerHTML = cases.slice().sort((a,b) => String(a.nasabah||'').localeCompare(String(b.nasabah||''))).map(h => {
-        const latest = h.logs.length ? h.logs.reduce((a,b) => (a.timestamp||0) > (b.timestamp||0) ? a : b) : null;
-        return `<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="py-3 px-2 font-bold text-slate-800">${crmEsc(h.nasabah||'-')}<div class="text-[10px] text-slate-400 font-normal">${crmEsc(h.hp||'')}</div></td><td class="py-3 px-2">${crmEsc(h.produk||'-')}</td><td class="py-3 px-2"><span class="rounded-full px-2 py-1 text-[9px] font-black ${h.statusAkhir==='CLOSING'?'bg-emerald-50 text-emerald-700':h.statusAkhir==='DITOLAK'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-700'}">${crmEsc(h.statusAkhir||'-')}</span></td><td class="py-3 px-2 text-center font-bold">${h.logs.length}</td><td class="py-3 px-2">${crmEsc(latest ? latest.waktu : '-')}<div class="text-[10px] text-slate-500">${crmEsc(latest ? latest.aktor : '')}</div></td><td class="py-3 px-2">${crmEsc(h.tim||'-')}</td></tr>`;
-      }).join('') || '<tr><td colspan="6" class="text-center py-8 text-slate-400">Tidak ada data pada periode ini.</td></tr>';
+      renderReportDetailTable();
       document.getElementById('reportPeriodStart').innerText = reportDateLabel('filterStart');
       document.getElementById('reportPeriodEnd').innerText = reportDateLabel('filterEnd');
       document.getElementById('reportGeneratedAt').innerText = new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Makassar'}).format(new Date());
@@ -1084,9 +1348,13 @@
         let cont = document.getElementById('manageStaffContainer'); let html = "";
         allUsers.forEach(u => {
             let badge = u.akses === 'ADMIN' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600';
-            html += '<div class="bg-white p-4 rounded-2xl card-shadow border border-slate-100 flex items-center justify-between"><div><p class="text-xs font-black text-slate-800 uppercase">' + u.nama + '</p><div class="flex items-center space-x-2 mt-1"><span class="text-[8px] ' + badge + ' px-1.5 py-0.5 rounded font-extrabold uppercase">' + u.akses + '</span>' + (u.akses === 'USER' ? '<span class="text-[8px] bg-bpd-blue/10 text-bpd-blue px-1.5 py-0.5 rounded font-bold">TARGET: ' + u.target + ' (' + u.periode + ')</span>' : '') + '</div></div><div class="flex space-x-1">' + (u.akses === 'USER' ? '<button title="Atur PIN individual" onclick="setStaffPin(\'' + u.id + '\')" class="w-7 h-7 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-key text-xs"></i></button>' : '') + '<button onclick="openStaffForm(\'EDIT\', \'' + u.id + '\')" class="w-7 h-7 bg-amber-50 text-amber-500 rounded-lg flex items-center justify-center hover:bg-amber-100 transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteStaff(\'' + u.id + '\', \'' + u.nama + '\')" class="w-7 h-7 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center hover:bg-rose-100 transition-colors"><i class="fa-solid fa-trash text-xs"></i></button></div></div>';
+            html += '<div class="bg-white p-4 rounded-2xl card-shadow border border-slate-100 flex items-center justify-between"><div><p class="text-xs font-black text-slate-800 uppercase">' + u.nama + '</p><div class="flex items-center space-x-2 mt-1"><span class="text-[8px] ' + badge + ' px-1.5 py-0.5 rounded font-extrabold uppercase">' + u.akses + '</span>' + (u.akses === 'USER' ? '<span class="inline-flex items-center gap-1 text-[8px] bg-bpd-blue/10 text-bpd-blue px-1.5 py-0.5 rounded font-bold">TARGET: <button type="button" onclick="quickAdjustStaffTarget(\'' + u.id + '\', -5)" class="w-4 h-4 rounded bg-white text-bpd-blue font-black">-</button> <b>' + u.target + '</b> <button type="button" onclick="quickAdjustStaffTarget(\'' + u.id + '\', 5)" class="w-4 h-4 rounded bg-white text-bpd-blue font-black">+</button> (' + u.periode + ')</span>' : '') + '</div></div><div class="flex space-x-1">' + (u.akses === 'USER' ? '<button title="Atur PIN individual" onclick="setStaffPin(\'' + u.id + '\')" class="w-7 h-7 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center"><i class="fa-solid fa-key text-xs"></i></button>' : '') + '<button onclick="openStaffForm(\'EDIT\', \'' + u.id + '\')" class="w-7 h-7 bg-amber-50 text-amber-500 rounded-lg flex items-center justify-center hover:bg-amber-100 transition-colors"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteStaff(\'' + u.id + '\', \'' + u.nama + '\')" class="w-7 h-7 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center hover:bg-rose-100 transition-colors"><i class="fa-solid fa-trash text-xs"></i></button></div></div>';
         });
         cont.innerHTML = html;
+        let tgtSel = document.getElementById('tgtStaffSelect');
+        if (tgtSel) {
+            tgtSel.innerHTML = '<option value="">Pilih Staf...</option>' + allUsers.filter(u => u.akses === 'USER').map(u => `<option value="${u.id}">${u.nama}</option>`).join('');
+        }
     }
 
     function renderManageProductUI() {
@@ -1116,13 +1384,20 @@
     }
     function closeProductForm() { document.getElementById('modalProductForm').classList.add('hidden'); }
 
-    function deleteStaff(id, nama) { if(confirm("Yakin menghapus staf: " + nama + "?")) { if(isSubmittingAction) return; isSubmittingAction = true; callGAS("manageUserDb", { crudAction: 'DELETE', payload: {id: id} }).then(res => { initGateway(res.initData); renderManageStaffUI(); isSubmittingAction = false; }).catch(() => isSubmittingAction = false); } }
-    function deleteProduct(id, nama) { if(confirm("Yakin menghapus produk: " + nama + "?")) { if(isSubmittingAction) return; isSubmittingAction = true; callGAS("manageProductDb", { crudAction: 'DELETE', payload: {id: id} }).then(res => { initGateway(res.initData); renderManageProductUI(); isSubmittingAction = false; }).catch(() => isSubmittingAction = false); } }
+    async function deleteStaff(id, nama) { if(await showConfirm("Hapus Staf", "Yakin menghapus staf: " + nama + "?")) { if(isSubmittingAction) return; isSubmittingAction = true; callGAS("manageUserDb", { crudAction: 'DELETE', payload: {id: id} }).then(res => { initGateway(res.initData); renderManageStaffUI(); showToast("Staf dihapus.", "success"); isSubmittingAction = false; }).catch(() => isSubmittingAction = false); } }
+    async function deleteProduct(id, nama) { if(await showConfirm("Hapus Produk", "Yakin menghapus produk: " + nama + "?")) { if(isSubmittingAction) return; isSubmittingAction = true; callGAS("manageProductDb", { crudAction: 'DELETE', payload: {id: id} }).then(res => { initGateway(res.initData); renderManageProductUI(); showToast("Produk dihapus.", "success"); isSubmittingAction = false; }).catch(() => isSubmittingAction = false); } }
 
     function checkNasabahExisting() {
-        let val = document.getElementById('inputNasabah').value.toUpperCase().trim(); let match = printData.uniqueNasabah ? printData.uniqueNasabah.find(n => n.nama.toUpperCase() === val) : null;
-        if(match) { document.getElementById('nasabahExistingAlert').classList.remove('hidden'); let hpF = document.getElementById('inputNoHp'); hpF.value = match.hp; hpF.classList.add('border-emerald-400', 'bg-emerald-50'); setTimeout(() => { hpF.classList.remove('border-emerald-400', 'bg-emerald-50'); }, 1500);
-        } else { document.getElementById('nasabahExistingAlert').classList.add('hidden'); }
+        let val = document.getElementById('inputNasabah').value.toUpperCase().trim();
+        let match = printData.uniqueNasabah ? printData.uniqueNasabah.find(n => n.nama.toUpperCase() === val) : null;
+        let box = document.getElementById('nasabahExistingAlert');
+        if(match) {
+            let prev = (printData.history || []).filter(h => String(h.nasabah || '').toUpperCase().trim() === val);
+            let histChips = prev.length ? '<div class="mt-2 flex flex-wrap gap-1">' + prev.slice(0, 5).map(h => `<span class="px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-[9px] text-slate-700">${crmEsc(h.produk)} (<b>${crmEsc(h.statusAkhir)}</b>)</span>`).join('') + '</div>' : '';
+            box.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i> NASABAH DITEMUKAN. DATA AKAN DISINKRONKAN.' + histChips;
+            box.classList.remove('hidden');
+            let hpF = document.getElementById('inputNoHp'); hpF.value = match.hp; hpF.classList.add('border-emerald-400', 'bg-emerald-50'); setTimeout(() => { hpF.classList.remove('border-emerald-400', 'bg-emerald-50'); }, 1500);
+        } else { box.classList.add('hidden'); }
     }
 
     function cekJenis() {
@@ -1267,21 +1542,21 @@
 
         if(document.getElementById('trendChart')) {
             let ctx = document.getElementById('trendChart'); if(myChart) { myChart.destroy(); }
-            myChart = new Chart(ctx, { type: 'line', data: { labels: data.trendLabels, datasets: [{ label: 'DEALS BERHASIL', data: data.trendData, backgroundColor: 'rgba(0, 74, 141, 0.1)', borderColor: '#004A8D', borderWidth: 3, pointBackgroundColor: '#F37021', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4, fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+            myChart = new Chart(ctx, { type: 'line', data: { labels: data.trendLabels, datasets: [{ label: 'DEALS BERHASIL', data: data.trendData, backgroundColor: 'rgba(0, 74, 141, 0.1)', borderColor: '#004A8D', borderWidth: 3, pointBackgroundColor: '#F37021', pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7, fill: true, tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, onClick: (evt, elems) => { if (elems && elems.length) { const i = elems[0].index; openKpiMonthDetail(i, data.trendLabels[i]); } }, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
         }
 
         let htmlA = "";
         data.activeTasks.forEach((p, idx) => {
           let hpLink = p.hp ? p.hp : "0"; const waMessage = encodeURIComponent("Halo Bapak/Ibu " + p.nasabah + ", saya " + activeUser.nama + " dari Bankaltimtara. Izin menindaklanjuti..."); const waLink = "https://wa.me/" + hpLink + "?text=" + waMessage;
           let tagPetugas = activeUser.role === "ADMIN" ? '<div class="mb-4"><span class="text-[9px] bg-slate-100 text-slate-500 px-2.5 py-1.5 rounded-md font-extrabold uppercase tracking-widest"><i class="fa-solid fa-user-tag mr-1"></i> DIPEGANG: ' + p.picSekarang + '</span></div>' : '';
-          let btnChatHtml = (hpLink !== "0") ? '<a href="' + waLink + '" target="_blank" class="flex-1 text-center bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-[10px] font-black py-2.5 rounded-xl uppercase transition-all shadow-sm"><i class="fa-brands fa-whatsapp mr-1.5 text-sm"></i> CHAT</a>' : '<button type="button" disabled class="flex-1 text-center bg-slate-100 text-slate-400 text-[10px] font-black py-2.5 rounded-xl uppercase shadow-sm cursor-not-allowed">WA KOSONG</button>';
+          let safeNsbWa = p.nasabah.replace(/'/g, "\\'"); let safePrdWa = p.produk.replace(/'/g, "\\'"); let btnChatHtml = (hpLink !== "0") ? '<button type="button" onclick="openWaTemplateModal(\'' + hpLink + '\', \'' + safeNsbWa + '\', \'' + safePrdWa + '\')" class="flex-1 text-center bg-emerald-50 text-emerald-600 hover:bg-emerald-100 text-[10px] font-black py-2.5 rounded-xl uppercase transition-all shadow-sm"><i class="fa-brands fa-whatsapp mr-1.5 text-sm"></i> TEMPLATE WA</button>' : '<button type="button" disabled class="flex-1 text-center bg-slate-100 text-slate-400 text-[10px] font-black py-2.5 rounded-xl uppercase shadow-sm cursor-not-allowed">WA KOSONG</button>';
           let alertBorder = "border-l-[5px] border-l-amber-400"; let overdueAnim = ""; let textJadwal = '<span class="text-slate-400"><i class="fa-regular fa-calendar-days mr-1"></i> ' + p.jadwal + '</span>';
           if(p.overdue) { alertBorder = "border-2 border-rose-400 shadow-md"; overdueAnim = "pulse-red"; textJadwal = '<span class="text-rose-500 font-black"><i class="fa-solid fa-triangle-exclamation mr-1"></i> TELAT (' + p.jadwal + ')</span>'; }
           let slaAging = p.aging > 7 ? '<span class="text-rose-500 font-bold ml-2">(' + p.aging + ' HARI)</span>' : '<span class="text-slate-400 font-bold ml-2">(' + p.aging + ' HARI)</span>';
           
           let safeNasabah = p.nasabah.replace(/'/g, "\\'").replace(/"/g, "&quot;"); let safeProduk = p.produk.replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
-          htmlA += '<div class="bg-white p-5 rounded-3xl card-shadow ' + alertBorder + ' ' + overdueAnim + ' relative"><div class="absolute top-4 right-4 text-[9px] font-extrabold">' + textJadwal + '</div><p class="text-[15px] font-black text-slate-800 mb-0.5 tracking-tight pr-20 uppercase">' + p.nasabah + '</p><p class="text-[11px] font-bold text-bpd-blue mb-3 uppercase tracking-widest"><i class="fa-solid fa-cube mr-1"></i> ' + p.produk + slaAging + '</p>' + tagPetugas + '<div class="mt-2 border-t border-slate-100 pt-3 flex justify-between items-center space-x-2"><button onclick="openModalUpdate(\'' + hpLink + '\', \'' + safeProduk + '\', \'' + safeNasabah + '\')" class="flex-1 bg-blue-50 text-bpd-blue text-[10px] font-black py-2.5 rounded-xl uppercase transition-all shadow-sm"><i class="fa-solid fa-check-double mr-1.5"></i> UPDATE</button>' + btnChatHtml + '</div></div>';
+          htmlA += '<div class="bg-white p-5 rounded-3xl card-shadow ' + alertBorder + ' ' + overdueAnim + ' relative"><div class="absolute top-4 right-4 text-[9px] font-extrabold">' + textJadwal + '</div><p class="text-[15px] font-black text-slate-800 mb-0.5 tracking-tight pr-20 uppercase">' + p.nasabah + '</p><p class="text-[11px] font-bold text-bpd-blue mb-3 uppercase tracking-widest"><i class="fa-solid fa-cube mr-1"></i> ' + p.produk + slaAging + '</p>' + tagPetugas + '<div class="mt-2 border-t border-slate-100 pt-3 flex justify-between items-center space-x-2"><button onclick="openModalUpdate(\'' + hpLink + '\', \'' + safeProduk + '\', \'' + safeNasabah + '\')" class="flex-1 bg-blue-50 text-bpd-blue text-[10px] font-black py-2.5 rounded-xl uppercase transition-all shadow-sm"><i class="fa-solid fa-check-double mr-1.5"></i> UPDATE</button>' + btnChatHtml + '</div><div class="mt-2 flex items-center gap-1.5"><span class="text-[9px] font-bold text-slate-400 uppercase mr-1">Tunda:</span><button type="button" onclick="quickSnoozeTask(\'' + hpLink + '\', \'' + safeProduk + '\', \'' + safeNasabah + '\', 1)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-[9px] font-extrabold text-slate-600">+1 Hr</button><button type="button" onclick="quickSnoozeTask(\'' + hpLink + '\', \'' + safeProduk + '\', \'' + safeNasabah + '\', 3)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-[9px] font-extrabold text-slate-600">+3 Hr</button><button type="button" onclick="quickSnoozeTask(\'' + hpLink + '\', \'' + safeProduk + '\', \'' + safeNasabah + '\', 7)" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-[9px] font-extrabold text-slate-600">+7 Hr</button></div></div>';
         });
         
         let htmlT = "";
@@ -1309,27 +1584,7 @@
         if(data.delegatedTasks.length > 0) { let title = activeUser.role === 'ADMIN' ? '⏳ TUGAS TIM (' : '⏳ TUNGGU REKAN ('; document.getElementById('tabTunggu').innerHTML = title + data.delegatedTasks.length + ')'; } else { document.getElementById('tabTunggu').innerHTML = activeUser.role === 'ADMIN' ? '⏳ TUGAS TIM' : '⏳ OPER KE REKAN'; }
 
         renderHistoryUI();
-        if(activeUser.role === "ADMIN") {
-            let ldbHtml = ""; let rank = 2; 
-            if(data.leaderboard && data.leaderboard.length > 0) {
-                let champ = data.leaderboard[0];
-                let champPercent = champ.target === 0 ? 0 : (champ.closing / champ.target) * 100;
-                let champBadgeHtml = "";
-                if(champ.badges && champ.badges.length > 0) { champ.badges.forEach(b => { champBadgeHtml += '<span class="text-[8px] bg-white/20 text-white px-2 py-1 rounded font-bold mr-1"><i class="fa-solid ' + b.icon + '"></i> ' + b.text + '</span>'; }); }
-                
-                let hofHtml = `<div class="bg-gradient-to-tr from-amber-400 to-yellow-500 p-5 rounded-[2rem] shadow-[0_10px_20px_rgba(245,158,11,0.3)] text-white flex items-center cursor-pointer animate-slide-up border-2 border-yellow-300" onclick="openStaffStats('${champ.id}')"><div class="relative w-14 h-14 bg-white rounded-2xl flex items-center justify-center font-black text-2xl text-amber-500 shadow-inner shrink-0 mr-4"><i class="fa-solid fa-trophy"></i><span class="absolute -bottom-2 -right-2 bg-rose-500 text-white text-[9px] px-1.5 py-0.5 rounded-md border-2 border-yellow-400 font-extrabold">#1</span></div><div class="flex-1"><p class="text-[9px] font-black tracking-widest uppercase mb-0.5 text-yellow-100">🏆 HALL OF FAME BULAN INI</p><p class="text-sm font-black uppercase mb-1 drop-shadow-sm">${champ.nama}</p><div class="mb-2">${champBadgeHtml}</div><p class="text-[10px] font-black uppercase tracking-widest text-yellow-50">⭐ ${champ.poin} POIN <span class="font-bold opacity-80 mx-1">|</span> ${champ.closing} DEALS</p></div><div class="ml-2 text-right"><p class="text-xl font-black leading-none drop-shadow-sm">${Math.round(champPercent)}%</p></div></div>`;
-                c5.innerHTML = hofHtml;
-
-                for(let i=1; i<data.leaderboard.length; i++) {
-                    let staff = data.leaderboard[i];
-                    let staffPercent = staff.target === 0 ? 0 : (staff.closing / staff.target) * 100; let badgeHtml = "";
-                    if(staff.badges && staff.badges.length > 0) { staff.badges.forEach(b => { badgeHtml += '<span class="text-[8px] ' + b.class + ' px-1.5 py-0.5 rounded font-bold mr-1"><i class="fa-solid ' + b.icon + '"></i> ' + b.text + '</span>'; }); }
-                    let rankBadge = rank === 2 ? 'bg-slate-200 text-slate-600' : 'bg-orange-100 text-orange-600'; if(rank > 3) rankBadge = 'bg-slate-50 text-slate-400';
-                    ldbHtml += '<div class="bg-white p-4 rounded-3xl card-shadow flex items-center cursor-pointer hover:border-bpd-blue border border-transparent transition-all animate-slide-up" onclick="openStaffStats(\'' + staff.id + '\')"><div class="' + rankBadge + ' w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-sm shrink-0 mr-3">#' + rank + '</div><div class="flex-1"><p class="text-xs font-black text-slate-800 uppercase mb-0.5">' + staff.nama + '</p><div class="mb-1.5">' + badgeHtml + '</div><div class="w-full bg-slate-100 rounded-full h-1.5 mb-1"><div class="bg-bpd-blue h-1.5 rounded-full" style="width: ' + staffPercent + '%"></div></div><p class="text-[10px] font-black text-slate-500 uppercase mt-1">⭐ ' + staff.poin + ' POIN <span class="font-bold text-[9px] ml-1 text-slate-400">| ' + staff.closing + ' DEALS</span> <span class="ml-2 text-[9px] text-indigo-400 font-extrabold">CS:' + staff.jenisMap['CROSS SELLING'] + ' UP:' + staff.jenisMap['UPSELLING'] + '</span></p></div><div class="ml-3 text-right"><p class="text-lg font-black text-emerald-500 leading-none">' + Math.round(staffPercent) + '%</p></div></div>'; rank++;
-                }
-            }
-            c4.innerHTML = ldbHtml || '<p class="text-[10px] text-center">DATA KOSONG</p>';
-        }
+        if(activeUser.role === "ADMIN") { renderLeaderboardUI(); }
       });
     }
 
@@ -1607,6 +1862,26 @@
             callGAS("manageProductDb", { crudAction: document.getElementById('productFormAction').value, payload: payload }).then(res => { btn.disabled = false; txt.innerText = "SIMPAN DATA"; spin.classList.add('hidden'); initGateway(res.initData); closeProductForm(); renderManageProductUI(); isSubmittingAction = false; }).catch(err => { btn.disabled = false; txt.innerText = "SIMPAN DATA"; spin.classList.add('hidden'); isSubmittingAction = false; }); 
         });
 
+        let fTgt = document.getElementById('formAdminTargetV42');
+        if (fTgt) fTgt.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            try {
+                const payload = {
+                    userId: document.getElementById('tgtStaffSelect').value,
+                    periode: document.getElementById('tgtPeriode').value,
+                    tahun: parseInt(document.getElementById('tgtTahun').value) || new Date().getFullYear(),
+                    targetProspek: parseInt(document.getElementById('tgtProspek').value) || 0,
+                    targetPengajuan: parseInt(document.getElementById('tgtPengajuan').value) || 0,
+                    targetClosing: parseInt(document.getElementById('tgtClosing').value) || 0
+                };
+                await callGAS('v42SaveTarget', { userId: activeUser.id, adminPin: adminSessionPin, payload });
+                showToast('Target kinerja granular berhasil disimpan.', 'success');
+                fTgt.reset();
+            } catch (err) {
+                showToast(err.message || 'Gagal menyimpan target.', 'error');
+            }
+        });
+
         setTimeout(requestLocationUpdate, 1000); 
         document.getElementById('wrapUpload').classList.remove('hidden');
 
@@ -1617,7 +1892,269 @@
         
         callGAS("getAppInitData").then(initData => { initGateway(initData); }).catch(err => { let s = document.getElementById('loginUserSelect'); if(s) s.innerHTML = '<option value="">ERROR KONEKSI SERVER</option>'; });
     });
+
+    /* ================= V43 INTERACTIVE ENGINE ================= */
+    window.showToast = function(message, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        info: 'bg-[#102B46] text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl px-4 py-3 shadow-xl text-xs font-bold flex items-start gap-2.5 animate-fade-in ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm"></i><span class="flex-1 leading-relaxed">${crmEsc(message)}</span>`;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3800);
+    };
+
+    window.showConfirm = function(title, message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('modalConfirm');
+        if (!modal) { resolve(confirm(message)); return; }
+        document.getElementById('confirmTitle').textContent = title || 'Konfirmasi';
+        document.getElementById('confirmMessage').textContent = message || '';
+        const okBtn = document.getElementById('confirmBtnOk');
+        const cancelBtn = document.getElementById('confirmBtnCancel');
+        const done = val => { modal.classList.add('hidden'); okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+        modal.classList.remove('hidden');
+      });
+    };
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!document.getElementById('mainApp')?.classList.contains('hidden')) {
+          e.preventDefault();
+          openGlobalSearch();
+        }
+      } else if (e.key === 'Escape') {
+        ['modalGlobalSearch','modalNotif','modalKpiDetail','modalStaffStats','modalStaffForm','modalProductForm','modalJourney','modalUpdate','modalInfoStrategi','modalInfoStatus','modalWaTemplate','modalV38CustomerForm','modalV38FollowForm','modalV38AppForm','modalV38Complete','v38CustomerProfileModal'].forEach(id => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
+      }
+    });
+
+    function setDatePreset(preset) {
+      const now = new Date();
+      const iso = d => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      let start = new Date(now);
+      if (preset === 'week') start.setDate(now.getDate() - 6);
+      else if (preset === 'month') start = new Date(now.getFullYear(), now.getMonth(), 1);
+      const sEl = document.getElementById('filterStart');
+      const eEl = document.getElementById('filterEnd');
+      if (sEl) sEl.value = iso(start);
+      if (eEl) eEl.value = iso(now);
+      showToast('Filter periode diperbarui.', 'info');
+      refreshDataServer();
+    }
+
+    function selectJenisChip(val) {
+      const sel = document.getElementById('inputJenis');
+      if (sel) sel.value = val;
+      document.querySelectorAll('.jenis-chip').forEach(btn => {
+        const on = btn.dataset.val === val;
+        btn.className = 'jenis-chip py-2.5 px-2 rounded-xl border text-[10px] font-black text-center transition-all ' + (on ? 'bg-bpd-blue text-white border-bpd-blue shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-600');
+      });
+      cekJenis();
+    }
+
+    function selectMetodeChip(val) {
+      const sel = document.getElementById('metode');
+      if (sel) sel.value = val;
+      document.querySelectorAll('.metode-chip').forEach(btn => {
+        const on = btn.dataset.val === val;
+        btn.className = 'metode-chip py-2.5 px-1 rounded-xl border text-[9px] font-black transition-all ' + (on ? 'bg-bpd-orange text-white border-bpd-orange shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-600');
+      });
+      cekMetode();
+    }
+
+    function openWaTemplateModal(hp, nasabah, produk) {
+      const modal = document.getElementById('modalWaTemplate');
+      if (!modal) return;
+      document.getElementById('waTplTarget').textContent = `${nasabah} • ${produk}`;
+      const staffName = activeUser?.nama || 'Tim Bankaltimtara';
+      const templates = [
+        { title: 'Follow-Up Awal', icon: 'fa-handshake', text: `Halo Bapak/Ibu ${nasabah}, saya ${staffName} dari Bankaltimtara KCP Babulu. Izin menindaklanjuti penawaran produk ${produk} sebelumnya. Apakah ada informasi yang bisa saya bantu?` },
+        { title: 'Pengingat Dokumen', icon: 'fa-file-lines', text: `Selamat siang Bapak/Ibu ${nasabah}, saya ${staffName} dari Bankaltimtara. Mengingatkan untuk kelengkapan berkas ${produk} agar proses pengajuan dapat segera kami tindaklanjuti.` },
+        { title: 'Ucapan Terima Kasih', icon: 'fa-heart', text: `Terima kasih Bapak/Ibu ${nasabah} atas kepercayaan kepada Bankaltimtara KCP Babulu untuk produk ${produk}. Jika ada kebutuhan perbankan lainnya, silakan hubungi saya kapan saja.` }
+      ];
+      document.getElementById('waTplList').innerHTML = templates.map(t => {
+        const url = `https://wa.me/${encodeURIComponent(hp)}?text=${encodeURIComponent(t.text)}`;
+        return `<a href="${url}" target="_blank" rel="noopener" onclick="closeWaTemplateModal()" class="block rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 p-3.5 transition-all">
+          <p class="text-xs font-black text-slate-800 mb-1"><i class="fa-solid ${t.icon} text-emerald-600 mr-1.5"></i>${t.title}</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">${crmEsc(t.text)}</p>
+        </a>`;
+      }).join('');
+      modal.classList.remove('hidden');
+    }
+    function closeWaTemplateModal() { document.getElementById('modalWaTemplate')?.classList.add('hidden'); }
+
+    function quickSnoozeTask(hp, produk, nasabah, addDays) {
+      const target = new Date(Date.now() + addDays * 24 * 60 * 60 * 1000);
+      const iso = target.getFullYear() + '-' + ('0' + (target.getMonth() + 1)).slice(-2) + '-' + ('0' + target.getDate()).slice(-2);
+      openModalUpdate(hp, produk, nasabah);
+      document.getElementById('modalStatus').value = 'PROSPEK';
+      document.getElementById('modalJadwalUpdate').value = iso;
+      document.getElementById('modalCatatan').value = `JADWAL FOLLOW UP DIGESER +${addDays} HARI`;
+      cekUpdateStatus();
+      showToast(`Jadwal disiapkan +${addDays} hari. Klik SIMPAN UPDATE untuk konfirmasi.`, 'info');
+    }
+
+    let draggedBoardCase = null;
+    function boardDragStart(e, hp, produk, nasabah, currentStatus) {
+      draggedBoardCase = { hp, produk, nasabah, currentStatus };
+      e.dataTransfer.effectAllowed = 'move';
+    }
+    function boardDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('ring-2', 'ring-bpd-blue'); }
+    function boardDragLeave(e) { e.currentTarget.classList.remove('ring-2', 'ring-bpd-blue'); }
+    function boardDrop(e, targetStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('ring-2', 'ring-bpd-blue');
+      if (!draggedBoardCase || draggedBoardCase.currentStatus === targetStatus) return;
+      const item = draggedBoardCase;
+      draggedBoardCase = null;
+      openModalUpdate(item.hp || '0', item.produk, item.nasabah);
+      document.getElementById('modalStatus').value = targetStatus;
+      document.getElementById('modalCatatan').value = `DIPINDAHKAN KE ${targetStatus} VIA KANBAN`;
+      cekUpdateStatus();
+      showToast(`Konfirmasi perpindahan ${item.nasabah} ke ${targetStatus}.`, 'info');
+    }
+
+    let leaderboardSortBy = 'poin';
+    function setLeaderboardSort(by) {
+      leaderboardSortBy = by;
+      document.querySelectorAll('.ldb-sort-btn').forEach(b => {
+        const on = b.id === 'ldbSort-' + by;
+        b.className = 'ldb-sort-btn px-2.5 py-1 rounded-lg text-[9px] font-black transition-all ' + (on ? 'bg-bpd-blue text-white' : 'text-slate-500 hover:text-bpd-blue');
+      });
+      renderLeaderboardUI();
+    }
+    function renderLeaderboardUI() {
+      if (activeUser.role !== 'ADMIN') return;
+      const c4 = document.getElementById('leaderboardContainer');
+      const c5 = document.getElementById('hallOfFameCard');
+      if (!c4 || !c5 || !printData.leaderboard) return;
+      const sorted = printData.leaderboard.slice().sort((a, b) => {
+        if (leaderboardSortBy === 'closing') return (b.closing || 0) - (a.closing || 0);
+        if (leaderboardSortBy === 'percent') {
+          const pa = a.target ? a.closing / a.target : 0;
+          const pb = b.target ? b.closing / b.target : 0;
+          return pb - pa;
+        }
+        return (b.poin || 0) - (a.poin || 0);
+      });
+      if (!sorted.length) { c5.innerHTML = ''; c4.innerHTML = '<p class="text-[10px] text-center">DATA KOSONG</p>'; return; }
+      const champ = sorted[0];
+      const champPercent = champ.target === 0 ? 0 : (champ.closing / champ.target) * 100;
+      const champBadgeHtml = (champ.badges || []).map(b => `<span class="text-[8px] bg-white/20 text-white px-2 py-1 rounded font-bold mr-1"><i class="fa-solid ${b.icon}"></i> ${b.text}</span>`).join('');
+      c5.innerHTML = `<div class="bg-gradient-to-tr from-amber-400 to-yellow-500 p-5 rounded-[2rem] shadow-[0_10px_20px_rgba(245,158,11,0.3)] text-white flex items-center cursor-pointer animate-slide-up border-2 border-yellow-300" onclick="openStaffStats('${champ.id}')"><div class="relative w-14 h-14 bg-white rounded-2xl flex items-center justify-center font-black text-2xl text-amber-500 shadow-inner shrink-0 mr-4"><i class="fa-solid fa-trophy"></i><span class="absolute -bottom-2 -right-2 bg-rose-500 text-white text-[9px] px-1.5 py-0.5 rounded-md border-2 border-yellow-400 font-extrabold">#1</span></div><div class="flex-1"><p class="text-[9px] font-black tracking-widest uppercase mb-0.5 text-yellow-100">🏆 PERINGKAT #1 (${leaderboardSortBy.toUpperCase()})</p><p class="text-sm font-black uppercase mb-1 drop-shadow-sm">${champ.nama}</p><div class="mb-2">${champBadgeHtml}</div><p class="text-[10px] font-black uppercase tracking-widest text-yellow-50">⭐ ${champ.poin} POIN <span class="font-bold opacity-80 mx-1">|</span> ${champ.closing} DEALS</p></div><div class="ml-2 text-right"><p class="text-xl font-black leading-none drop-shadow-sm">${Math.round(champPercent)}%</p></div></div>`;
+      let ldbHtml = '';
+      for (let i = 1; i < sorted.length; i++) {
+        const staff = sorted[i];
+        const rank = i + 1;
+        const staffPercent = staff.target === 0 ? 0 : (staff.closing / staff.target) * 100;
+        const badgeHtml = (staff.badges || []).map(b => `<span class="text-[8px] ${b.class} px-1.5 py-0.5 rounded font-bold mr-1"><i class="fa-solid ${b.icon}"></i> ${b.text}</span>`).join('');
+        const rankBadge = rank === 2 ? 'bg-slate-200 text-slate-600' : (rank === 3 ? 'bg-orange-100 text-orange-600' : 'bg-slate-50 text-slate-400');
+        ldbHtml += `<div class="bg-white p-4 rounded-3xl card-shadow flex items-center cursor-pointer hover:border-bpd-blue border border-transparent transition-all animate-slide-up" onclick="openStaffStats('${staff.id}')"><div class="${rankBadge} w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shadow-sm shrink-0 mr-3">#${rank}</div><div class="flex-1"><p class="text-xs font-black text-slate-800 uppercase mb-0.5">${staff.nama}</p><div class="mb-1.5">${badgeHtml}</div><div class="w-full bg-slate-100 rounded-full h-1.5 mb-1"><div class="bg-bpd-blue h-1.5 rounded-full" style="width:${Math.min(100, staffPercent)}%"></div></div><p class="text-[10px] font-black text-slate-500 uppercase mt-1">⭐ ${staff.poin} POIN <span class="font-bold text-[9px] ml-1 text-slate-400">| ${staff.closing} DEALS</span> <span class="ml-2 text-[9px] text-indigo-400 font-extrabold">CS:${staff.jenisMap['CROSS SELLING']} UP:${staff.jenisMap['UPSELLING']}</span></p></div><div class="ml-3 text-right"><p class="text-lg font-black text-emerald-500 leading-none">${Math.round(staffPercent)}%</p></div></div>`;
+      }
+      c4.innerHTML = ldbHtml;
+    }
+
+    function openKpiMonthDetail(monthIdx, monthLabel) {
+      const matched = (printData.history || []).filter(h =>
+        h.statusAkhir === 'CLOSING' && (h.logs || []).some(l => l.status === 'CLOSING' && new Date(l.timestamp).getMonth() === monthIdx)
+      );
+      document.getElementById('modalKpiDetailTitle').innerText = `CLOSING BULAN ${monthLabel.toUpperCase()} (${matched.length})`;
+      if (!matched.length) {
+        document.getElementById('modalKpiDetailContent').innerHTML = '<p class="text-xs text-center text-slate-400 py-8">Belum ada data closing di bulan ini pada periode filter aktif.</p>';
+      } else {
+        document.getElementById('modalKpiDetailContent').innerHTML = matched.map(h => `
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-bpd-blue" onclick="openJourneyByData('${crmEsc(h.hp).replace(/'/g,"\\'")}','${crmEsc(h.produk).replace(/'/g,"\\'")}')">
+            <div class="flex justify-between items-center"><p class="text-xs font-black text-slate-800 uppercase">${crmEsc(h.nasabah)}</p><span class="text-[9px] font-black text-emerald-600">CLOSING</span></div>
+            <p class="text-[10px] font-bold text-bpd-blue mt-1">${crmEsc(h.produk)} · <span class="text-slate-400">${crmEsc(h.tim)}</span></p>
+          </div>`).join('');
+      }
+      document.getElementById('modalKpiDetail').classList.remove('hidden');
+    }
+
+    let reportStatusFilter = 'ALL';
+    let reportSortKey = 'nasabah';
+    let reportSortAsc = true;
+    function setReportStatusFilter(st) {
+      reportStatusFilter = (reportStatusFilter === st) ? 'ALL' : st;
+      renderReportDetailTable();
+    }
+    function setReportSort(key) {
+      if (reportSortKey === key) reportSortAsc = !reportSortAsc;
+      else { reportSortKey = key; reportSortAsc = true; }
+      renderReportDetailTable();
+    }
+    function renderReportDetailTable() {
+      const tbody = document.getElementById('reportDetailRows');
+      if (!tbody || !printData) return;
+      const badge = document.getElementById('reportActiveFilterBadge');
+      if (badge) {
+        if (reportStatusFilter !== 'ALL') {
+          badge.textContent = `Filter: ${reportStatusFilter} ✕`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const q = (document.getElementById('reportTableSearch')?.value || '').toLowerCase().trim();
+      let cases = (printData.history || []).map((h, i) => ({ ...h, _idx: i, logs: Array.isArray(h.logs) ? h.logs : [] }));
+      if (reportStatusFilter !== 'ALL') cases = cases.filter(h => String(h.statusAkhir || '').toUpperCase() === reportStatusFilter);
+      if (q) cases = cases.filter(h => [h.nasabah, h.hp, h.produk, h.statusAkhir, h.tim].some(v => String(v || '').toLowerCase().includes(q)));
+      cases.sort((a, b) => {
+        let cmp = 0;
+        if (reportSortKey === 'logs') cmp = a.logs.length - b.logs.length;
+        else if (reportSortKey === 'produk') cmp = String(a.produk || '').localeCompare(String(b.produk || ''));
+        else if (reportSortKey === 'status') cmp = String(a.statusAkhir || '').localeCompare(String(b.statusAkhir || ''));
+        else cmp = String(a.nasabah || '').localeCompare(String(b.nasabah || ''));
+        return reportSortAsc ? cmp : -cmp;
+      });
+      document.getElementById('reportDetailCount').innerText = `${cases.length} kasus`;
+      tbody.innerHTML = cases.map(h => {
+        const latest = h.logs.length ? h.logs.reduce((a, b) => (a.timestamp || 0) > (b.timestamp || 0) ? a : b) : null;
+        return `<tr onclick="openJourney(${h._idx})" class="border-b border-slate-100 hover:bg-blue-50/50 cursor-pointer transition-colors">
+          <td class="py-3 px-2 font-bold text-slate-800">${crmEsc(h.nasabah || '-')}<div class="text-[10px] text-slate-400 font-normal">${crmEsc(h.hp || '')}</div></td>
+          <td class="py-3 px-2">${crmEsc(h.produk || '-')}</td>
+          <td class="py-3 px-2"><span class="rounded-full px-2 py-1 text-[9px] font-black ${h.statusAkhir === 'CLOSING' ? 'bg-emerald-50 text-emerald-700' : h.statusAkhir === 'DITOLAK' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'}">${crmEsc(h.statusAkhir || '-')}</span></td>
+          <td class="py-3 px-2 text-center font-bold">${h.logs.length}</td>
+          <td class="py-3 px-2">${crmEsc(latest ? latest.waktu : '-')}<div class="text-[10px] text-slate-500">${crmEsc(latest ? latest.aktor : '')}</div></td>
+          <td class="py-3 px-2">${crmEsc(h.tim || '-')}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="text-center py-8 text-slate-400">Tidak ada data yang cocok.</td></tr>';
+    }
+
+    async function quickAdjustStaffTarget(id, delta) {
+      const u = allUsers.find(x => x.id === id);
+      if (!u || isSubmittingAction) return;
+      const nextTarget = Math.max(0, (parseInt(u.target) || 0) + delta);
+      isSubmittingAction = true;
+      try {
+        const res = await callGAS('manageUserDb', { crudAction: 'EDIT', payload: { id: u.id, nama: u.nama, akses: u.akses, periode: u.periode, target: nextTarget } });
+        initGateway(res.initData);
+        renderManageStaffUI();
+        showToast(`Target ${u.nama} diubah menjadi ${nextTarget}.`, 'success');
+      } catch (e) {
+        showToast(e.message || 'Gagal memperbarui target.', 'error');
+      } finally {
+        isSubmittingAction = false;
+      }
+    }
+
   </script>
-  <script src="./v38.js?v=40"></script>
+  <script src="./v38.js?v=43"></script>
 </body>
 </html>

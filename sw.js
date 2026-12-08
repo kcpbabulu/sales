@@ -1,5 +1,5 @@
-const CACHE_NAME = 'crm-super-app-v42-3-customer-layout-root-fix';
-const SHELL = ['./index.html', './manifest.json', './v38.js'];
+const CACHE_NAME = 'crm-super-app-v43-interactive';
+const SHELL = ['./index.html', './manifest.json', './v38.js?v=43'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
